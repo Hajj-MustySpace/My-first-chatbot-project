@@ -1,6 +1,7 @@
 import random
 import datetime
 import re
+import socket
 
 print("Bot: Hello! I'm Chatbot, built by Hajj on Linux!")
 print("Bot: Type 'bye' to exit, 'help' for what I can do.")
@@ -37,6 +38,40 @@ def check_password(pwd):
         tips.append("add a symbol like ! @ #")
     return score, tips
 
+def scan_ports(host):
+    print(f"Bot: Scanning {host}... this takes a few seconds.")
+    try:
+        socket.gethostbyname(host)
+    except:
+        print("Bot: Invalid host! Please type 127.0.0.1 only.")
+        return
+    common_ports = {
+        21: "FTP - File Transfer",
+        22: "SSH - Secure Login",
+        23: "Telnet - Old Login (unsafe)",
+        53: "DNS - Internet Names",
+        80: "HTTP - Website",
+        443: "HTTPS - Secure Website",
+        3306: "MySQL - Database",
+        8080: "Web Server Alt"
+    }
+    open_ports = []
+    for port, service in common_ports.items():
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(0.5)
+        try:
+            result = s.connect_ex((host, port))
+            if result == 0:
+                print(f"Bot: Port {port} OPEN - {service}")
+                open_ports.append(port)
+        except:
+            pass
+        s.close()
+    if not open_ports:
+        print("Bot: No common ports open. Good - your computer is locked!")
+    else:
+        print(f"Bot: Found {len(open_ports)} open port(s). Hackers look for these!")
+
 while True:
     user_input = input("You: ").lower()
 
@@ -49,15 +84,20 @@ while True:
         name = user_input.split("my name is")[-1].strip().title()
         print(f"Bot: Nice to meet you, {name}!")
     elif "cia" in user_input or "triad" in user_input:
-        print("Bot: CIA Triad = Confidentiality (keep secrets), Integrity (no tampering), Availability (always accessible).")
+        print("Bot: CIA Triad = Confidentiality, Integrity, Availability.")
     elif "phishing" in user_input:
         print("Bot: Phishing is a fake email/message that tricks you to click a link and steal your password.")
     elif "white hat" in user_input or "black hat" in user_input or "gray hat" in user_input:
         print("Bot: White Hat = good hacker. Black Hat = bad hacker. Gray Hat = in-between.")
     elif "man in the middle" in user_input or "man-in-the-middle" in user_input:
-        print("Bot: Man-in-the-Middle is when a hacker spies between you and WiFi. Use VPN on public WiFi.")
+        print("Bot: Man-in-the-Middle is when a hacker spies between you and WiFi. Use VPN.")
     elif "dos" in user_input or "denial of service" in user_input:
         print("Bot: DoS Attack floods a website so nobody can use it.")
+    elif "scan" in user_input or "port" in user_input:
+        host = input("Bot: Which host to scan? Type 127.0.0.1 for your own PC: ")
+        if not host:
+            host = "127.0.0.1"
+        scan_ports(host.strip())
     elif "check password" in user_input or "password" in user_input:
         pwd = input("Bot: Type a password to check (it won't be saved): ")
         score, tips = check_password(pwd)
@@ -66,7 +106,7 @@ while True:
         elif score >= 3:
             print(f"Bot: MEDIUM password {score}/5. To make it stronger: {', '.join(tips)}")
         else:
-            print(f"Bot: WEAK password! {score}/5. Hackers can break this easily. Fix: {', '.join(tips)}")
+            print(f"Bot: WEAK password! {score}/5. Fix: {', '.join(tips)}")
     elif "linux" in user_input or "ls" in user_input or "pwd" in user_input or "cd" in user_input:
         print("Bot: Linux Basics: pwd = where am I? | ls = what is here? | cd folder = go inside | cd .. = go back | clear = clean screen")
     elif "what is my name" in user_input:
@@ -87,7 +127,7 @@ while True:
         today = datetime.datetime.now().strftime("%A, %d %B %Y")
         print(f"Bot: Today is {today}")
     elif "help" in user_input:
-        print("Bot: Try: 'check password', 'what is linux', 'what is cia', 'tell me a joke', 'what is my name'")
+        print("Bot: Try: 'scan ports', 'check password', 'what is linux', 'what is cia', 'tell me a joke'")
     elif "thank" in user_input:
         print("Bot: You're welcome!")
     else:
