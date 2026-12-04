@@ -14,4 +14,4 @@ My first chatbot built with Python. A simple console chatbot that can chat, answ
 
 ## 🚀 How to Run
 ```bash
-My-first-chatbot-project
+app.py
