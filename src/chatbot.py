@@ -40,13 +40,14 @@ def check_password(pwd):
         tips.append("add a symbol like ! @ #")
     return score, tips
 
-def scan_ports(host):
-    print(f"Bot: Scanning {host}... this takes a few seconds.")
+def scan_ports(host, quiet=False):
+    if not quiet:
+        print(f"Bot: Scanning {host}... this takes a few seconds.")
     try:
         socket.gethostbyname(host)
     except:
         print("Bot: Invalid host! Please type 127.0.0.1 only.")
-        return
+        return 0
     common_ports = {
         21: "FTP - File Transfer",
         22: "SSH - Secure Login",
@@ -64,15 +65,18 @@ def scan_ports(host):
         try:
             result = s.connect_ex((host, port))
             if result == 0:
-                print(f"Bot: Port {port} OPEN - {service}")
+                if not quiet:
+                    print(f"Bot: Port {port} OPEN - {service}")
                 open_ports.append(port)
         except:
             pass
         s.close()
-    if not open_ports:
-        print("Bot: No common ports open. Good - your computer is locked!")
-    else:
-        print(f"Bot: Found {len(open_ports)} open port(s). Hackers look for these!")
+    if not quiet:
+        if not open_ports:
+            print("Bot: No common ports open. Good - your computer is locked!")
+        else:
+            print(f"Bot: Found {len(open_ports)} open port(s). Hackers look for these!")
+    return len(open_ports)
 
 def hash_password(pwd):
     md5_hash = hashlib.md5(pwd.encode()).hexdigest()
@@ -93,8 +97,9 @@ def crack_hash(target_hash):
             return
     print("Bot: Could NOT crack it with common passwords. Good! Your password is safer.")
 
-def check_link(url):
-    print(f"Bot: Checking {url} ...")
+def check_link(url, quiet=False):
+    if not quiet:
+        print(f"Bot: Checking {url} ...")
     score = 0
     reasons = []
     url_lower = url.lower()
@@ -125,123 +130,198 @@ def check_link(url):
     if any(x in url_lower for x in ["bit.ly", "tinyurl", "t.co"]):
         score += 1
         reasons.append("URL shortener - hides real destination")
-    if score >= 5:
-        print(f"Bot: DANGER! Phishing score {score}/10 - DO NOT CLICK!")
-    elif score >= 2:
-        print(f"Bot: SUSPICIOUS! Phishing score {score}/10 - Be very careful!")
-    else:
-        print(f"Bot: LOOKS SAFE! Phishing score {score}/10")
-    for r in reasons:
-        print(f"Bot: - {r}")
-    if score < 2:
-        print("Bot: Still, always double-check the spelling!")
+    if not quiet:
+        if score >= 5:
+            print(f"Bot: DANGER! Phishing score {score}/10 - DO NOT CLICK!")
+        elif score >= 2:
+            print(f"Bot: SUSPICIOUS! Phishing score {score}/10 - Be very careful!")
+        else:
+            print(f"Bot: LOOKS SAFE! Phishing score {score}/10")
+        for r in reasons:
+            print(f"Bot: - {r}")
+        if score < 2:
+            print("Bot: Still, always double-check the spelling!")
+    return score
 
-def check_network():
-    print("Bot: Checking your network...")
+def check_network(quiet=False):
+    if not quiet:
+        print("Bot: Checking your network...")
     try:
         hostname = socket.gethostname()
         local_ip = socket.gethostbyname(hostname)
-        print(f"Bot: Your computer name: {hostname}")
-        print(f"Bot: Your local IP: {local_ip}")
+        if not quiet:
+            print(f"Bot: Your computer name: {hostname}")
+            print(f"Bot: Your local IP: {local_ip}")
     except:
         print("Bot: Could not get local IP")
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         s.settimeout(3)
         s.connect(("8.8.8.8", 53))
-        print("Bot: Internet: CONNECTED - You are online")
+        if not quiet:
+            print("Bot: Internet: CONNECTED - You are online")
         s.close()
     except:
         print("Bot: Internet: NOT CONNECTED")
-    print("Bot: Let's check WiFi safety - answer yes/no")
+    if not quiet:
+        print("Bot: Let's check WiFi safety - answer yes/no")
     score = 0
     q1 = input("Bot: Are you on PUBLIC WiFi (cafe, school, airport)? yes/no: ").lower().strip()
     if q1 in ["yes", "y"]:
-        print("Bot: - Public WiFi is RISKY - hackers can spy!")
+        if not quiet:
+            print("Bot: - Public WiFi is RISKY - hackers can spy!")
     else:
         score += 1
-        print("Bot: - Good, private WiFi is safer")
+        if not quiet:
+            print("Bot: - Good, private WiFi is safer")
     q2 = input("Bot: Are you using a VPN? yes/no: ").lower().strip()
     if q2 in ["yes", "y"]:
         score += 2
-        print("Bot: - Great! VPN hides you from hackers")
+        if not quiet:
+            print("Bot: - Great! VPN hides you from hackers")
     else:
-        print("Bot: - No VPN? Avoid banking on public WiFi!")
+        if not quiet:
+            print("Bot: - No VPN? Avoid banking on public WiFi!")
     q3 = input("Bot: Is your WiFi password-protected (not open)? yes/no: ").lower().strip()
     if q3 in ["yes", "y"]:
         score += 1
-        print("Bot: - Good, password WiFi is better")
+        if not quiet:
+            print("Bot: - Good, password WiFi is better")
     else:
-        print("Bot: - Open WiFi with no password = DANGEROUS!")
+        if not quiet:
+            print("Bot: - Open WiFi with no password = DANGEROUS!")
     q4 = input("Bot: Do you use HTTPS (lock icon) on websites? yes/no: ").lower().strip()
     if q4 in ["yes", "y"]:
         score += 1
-        print("Bot: - Perfect! HTTPS protects your data")
+        if not quiet:
+            print("Bot: - Perfect! HTTPS protects your data")
     else:
-        print("Bot: - Always look for the lock icon!")
-    print(f"Bot: WiFi Safety Score: {score}/5")
-    if score >= 4:
-        print("Bot: SAFE! Your network habits are strong!")
-    elif score >= 2:
-        print("Bot: MEDIUM! Be careful, turn on VPN on public WiFi")
-    else:
-        print("Bot: DANGER! Don't do banking on this WiFi!")
+        if not quiet:
+            print("Bot: - Always look for the lock icon!")
+    if not quiet:
+        print(f"Bot: WiFi Safety Score: {score}/5")
+        if score >= 4:
+            print("Bot: SAFE! Your network habits are strong!")
+        elif score >= 2:
+            print("Bot: MEDIUM! Be careful, turn on VPN on public WiFi")
+        else:
+            print("Bot: DANGER! Don't do banking on this WiFi!")
+    return score
 
-def check_file(filename):
-    print(f"Bot: Checking file: {filename}")
+def check_file(filename, quiet=False):
+    if not quiet:
+        print(f"Bot: Checking file: {filename}")
     filename_lower = filename.lower().strip()
     score = 0
     reasons = []
-    # 1. Double extension trick - e.g. photo.jpg.exe
     if filename_lower.count(".") >= 2:
         parts = filename_lower.split(".")
-        # If second last is safe-looking but last is dangerous
         if parts[-2] in ["pdf", "jpg", "png", "doc", "docx", "mp3", "mp4"] and parts[-1] in ["exe", "bat", "scr", "vbs", "js", "msi"]:
             score += 5
             reasons.append(f"DOUBLE EXTENSION trick! Looks like .{parts[-2]} but really .{parts[-1]} - VIRUS!")
-    # 2. Dangerous extensions
     dangerous = [".exe", ".bat", ".scr", ".vbs", ".js", ".msi", ".com", ".pif"]
     for ext in dangerous:
         if filename_lower.endswith(ext):
             score += 3
             reasons.append(f"Ends with {ext} - this can run code on your PC!")
             break
-    # 3. Safe extensions
-    safe = [".jpg", ".png", ".pdf", ".txt", ".mp3", ".mp4"]
-    is_safe_ext = any(filename_lower.endswith(e) for e in safe)
-    # 4. Suspicious names
     for word in ["free", "crack", "keygen", "invoice", "urgent", "gift", "prize"]:
         if word in filename_lower:
             score += 1
             reasons.append(f"Contains suspicious word '{word}' - hackers use this to trick you")
             break
-    # 5. Check if file actually exists in this folder
     if os.path.exists(filename.strip()):
         size = os.path.getsize(filename.strip())
-        print(f"Bot: File exists here! Size: {size} bytes")
-        # Hash the real file
-        with open(filename.strip(), "rb") as f:
-            file_hash = hashlib.md5(f.read()).hexdigest()
-        print(f"Bot: File MD5: {file_hash}")
+        if not quiet:
+            print(f"Bot: File exists here! Size: {size} bytes")
+            with open(filename.strip(), "rb") as f:
+                file_hash = hashlib.md5(f.read()).hexdigest()
+            print(f"Bot: File MD5: {file_hash}")
     else:
-        print("Bot: File not in this folder - checking name only (that's okay for test)")
-    # Result
-    if score >= 5:
-        print(f"Bot: DANGER! Malware score {score}/10 - DO NOT OPEN! Delete it!")
-    elif score >= 2:
-        print(f"Bot: SUSPICIOUS! Malware score {score}/10 - Be very careful, scan it first!")
+        if not quiet:
+            print("Bot: File not in this folder - checking name only (that's okay for test)")
+    if not quiet:
+        if score >= 5:
+            print(f"Bot: DANGER! Malware score {score}/10 - DO NOT OPEN! Delete it!")
+        elif score >= 2:
+            print(f"Bot: SUSPICIOUS! Malware score {score}/10 - Be very careful, scan it first!")
+        else:
+            print(f"Bot: LOOKS SAFE! Malware score {score}/10")
+        for r in reasons:
+            print(f"Bot: - {r}")
+        if score < 2:
+            print("Bot: Still, only open files from people you trust!")
+    return score
+
+def security_report():
+    print("Bot: ==========================================")
+    print("Bot: STARTING FULL SECURITY REPORT...")
+    print("Bot: Date:", datetime.datetime.now().strftime("%A, %d %B %Y %H:%M"))
+    if name:
+        print(f"Bot: User: {name}")
+    print("Bot: ==========================================")
+    total_score = 0
+    max_score = 0
+    # 1. Password
+    print("\nBot: [1/5] PASSWORD CHECK")
+    pwd = input("Bot: Type a password to test: ")
+    p_score, tips = check_password(pwd)
+    print(f"Bot: Password: {p_score}/5")
+    total_score += p_score
+    max_score += 5
+    # 2. WiFi
+    print("\nBot: [2/5] WIFI CHECK")
+    w_score = check_network(quiet=True)
+    print(f"Bot: WiFi: {w_score}/5")
+    total_score += w_score
+    max_score += 5
+    # 3. Link
+    print("\nBot: [3/5] PHISHING CHECK")
+    url = input("Bot: Paste a link you got recently: ")
+    l_score = check_link(url, quiet=True)
+    # Convert: low phishing score = good. So invert: 10 - score, then /2 to make out of 5
+    l_good = max(0, 5 - (l_score // 2))
+    print(f"Bot: Link safety: {l_good}/5 (phishing danger was {l_score}/10)")
+    total_score += l_good
+    max_score += 5
+    # 4. File
+    print("\nBot: [4/5] FILE CHECK")
+    fname = input("Bot: Type a filename you downloaded: ")
+    f_score = check_file(fname, quiet=True)
+    f_good = max(0, 5 - (f_score // 2))
+    print(f"Bot: File safety: {f_good}/5 (malware danger was {f_score}/10)")
+    total_score += f_good
+    max_score += 5
+    # 5. Ports
+    print("\nBot: [5/5] PORT SCAN")
+    open_count = scan_ports("127.0.0.1", quiet=True)
+    p_good = max(0, 5 - open_count)
+    print(f"Bot: Ports: {p_good}/5 - {open_count} open ports found")
+    total_score += p_good
+    max_score += 5
+    # FINAL
+    print("\nBot: ==========================================")
+    print(f"Bot: FINAL SECURITY SCORE: {total_score}/{max_score}")
+    percent = int(total_score / max_score * 100)
+    print(f"Bot: {percent}% SECURE")
+    if percent >= 80:
+        print("Bot: EXCELLENT! You are a Cyber Pro! Keep it up!")
+    elif percent >= 60:
+        print("Bot: GOOD! A few fixes and you will be very safe!")
+    elif percent >= 40:
+        print("Bot: MEDIUM! Hackers could get in - fix password + use VPN!")
     else:
-        print(f"Bot: LOOKS SAFE! Malware score {score}/10")
-    for r in reasons:
-        print(f"Bot: - {r}")
-    if score < 2:
-        print("Bot: Still, only open files from people you trust!")
+        print("Bot: DANGER! You need to fix your security NOW!")
+    print("Bot: ==========================================")
+    print("Bot: Report by Hajj Security Bot - Day 9 Project")
 
 while True:
     user_input = input("You: ").lower()
     if user_input == "bye":
         print("Bot: Bye! Stay safe online!")
         break
+    elif "security report" in user_input or "full scan" in user_input or "report" in user_input:
+        security_report()
     elif "hello" in user_input or "hi" in user_input:
         print("Bot: Hello! How can I help you today?")
     elif "my name is" in user_input:
@@ -307,7 +387,7 @@ while True:
         today = datetime.datetime.now().strftime("%A, %d %B %Y")
         print(f"Bot: Today is {today}")
     elif "help" in user_input:
-        print("Bot: Try: 'scan ports', 'check password', 'hash password', 'crack hash', 'check link', 'check wifi', 'check file', 'what is linux', 'tell me a joke'")
+        print("Bot: Try: 'security report', 'scan ports', 'check password', 'hash password', 'crack hash', 'check link', 'check wifi', 'check file'")
     elif "thank" in user_input:
         print("Bot: You're welcome!")
     else:
