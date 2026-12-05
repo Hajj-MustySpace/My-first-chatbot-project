@@ -2,6 +2,7 @@ import random
 import datetime
 import re
 import socket
+import hashlib
 
 print("Bot: Hello! I'm Chatbot, built by Hajj on Linux!")
 print("Bot: Type 'bye' to exit, 'help' for what I can do.")
@@ -72,6 +73,25 @@ def scan_ports(host):
     else:
         print(f"Bot: Found {len(open_ports)} open port(s). Hackers look for these!")
 
+def hash_password(pwd):
+    md5_hash = hashlib.md5(pwd.encode()).hexdigest()
+    sha256_hash = hashlib.sha256(pwd.encode()).hexdigest()
+    print(f"Bot: MD5 fingerprint: {md5_hash}")
+    print(f"Bot: SHA256 fingerprint: {sha256_hash}")
+    print("Bot: Notice: Same password ALWAYS gives same fingerprint!")
+
+def crack_hash(target_hash):
+    print("Bot: Trying to crack like a hacker... checking common passwords...")
+    common = ["123456", "password", "123456789", "qwerty", "12345", "admin", "letmein", "hajj", "12345678", "football", "iloveyou"]
+    for word in common:
+        if hashlib.md5(word.encode()).hexdigest() == target_hash.lower():
+            print(f"Bot: CRACKED! Your password is: {word} - Too weak! Hacker got it in 1 second!")
+            return
+        if hashlib.sha256(word.encode()).hexdigest() == target_hash.lower():
+            print(f"Bot: CRACKED! Your password is: {word} - Too weak! Hacker got it in 1 second!")
+            return
+    print("Bot: Could NOT crack it with common passwords. Good! Your password is safer.")
+
 while True:
     user_input = input("You: ").lower()
 
@@ -98,6 +118,12 @@ while True:
         if not host:
             host = "127.0.0.1"
         scan_ports(host.strip())
+    elif "crack" in user_input:
+        h = input("Bot: Paste a MD5 or SHA256 hash to crack: ")
+        crack_hash(h.strip())
+    elif "hash" in user_input:
+        pwd = input("Bot: Type a password to hash (won't be saved): ")
+        hash_password(pwd)
     elif "check password" in user_input or "password" in user_input:
         pwd = input("Bot: Type a password to check (it won't be saved): ")
         score, tips = check_password(pwd)
@@ -127,7 +153,7 @@ while True:
         today = datetime.datetime.now().strftime("%A, %d %B %Y")
         print(f"Bot: Today is {today}")
     elif "help" in user_input:
-        print("Bot: Try: 'scan ports', 'check password', 'what is linux', 'what is cia', 'tell me a joke'")
+        print("Bot: Try: 'scan ports', 'check password', 'hash password', 'crack hash', 'what is linux', 'tell me a joke'")
     elif "thank" in user_input:
         print("Bot: You're welcome!")
     else:
