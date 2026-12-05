@@ -97,41 +97,33 @@ def check_link(url):
     score = 0
     reasons = []
     url_lower = url.lower()
-    # 1. No HTTPS
     if url_lower.startswith("http://"):
         score += 2
         reasons.append("Uses HTTP not HTTPS - not secure")
     elif not url_lower.startswith("https://"):
         score += 1
         reasons.append("No HTTPS - be careful")
-    # 2. IP address instead of name
     if re.search(r"http[s]?://\d+\.\d+\.\d+\.\d+", url_lower):
         score += 3
-        reasons.append("Uses IP address (192.168.x.x) instead of real name - classic phishing!")
-    # 3. @ symbol trick
+        reasons.append("Uses IP address instead of real name - classic phishing!")
     if "@" in url_lower:
         score += 3
         reasons.append("Has @ symbol - hacker hides real site after @")
-    # 4. Too many dots / subdomains
     if url_lower.count(".") >= 4:
         score += 2
         reasons.append("Too many dots - fake subdomain trick")
-    # 5. Suspicious words
     for word in ["login", "verify", "free", "urgent", "account-suspended", "secure-login"]:
         if word in url_lower and url_lower.count(".") >= 2:
             score += 1
             reasons.append(f"Contains suspicious word '{word}'")
             break
-    # 6. Misspelled brands
     for fake in ["faceb00k", "g00gle", "paypa1", "amaz0n", "apple-id"]:
         if fake in url_lower:
             score += 3
             reasons.append(f"Misspelled brand '{fake}' - fake site!")
-    # 7. URL shortener
     if any(x in url_lower for x in ["bit.ly", "tinyurl", "t.co"]):
         score += 1
         reasons.append("URL shortener - hides real destination")
-    # Result
     if score >= 5:
         print(f"Bot: DANGER! Phishing score {score}/10 - DO NOT CLICK!")
     elif score >= 2:
@@ -143,9 +135,64 @@ def check_link(url):
     if score < 2:
         print("Bot: Still, always double-check the spelling!")
 
+def check_network():
+    print("Bot: Checking your network...")
+    # 1. Hostname and Local IP
+    try:
+        hostname = socket.gethostname()
+        local_ip = socket.gethostbyname(hostname)
+        print(f"Bot: Your computer name: {hostname}")
+        print(f"Bot: Your local IP: {local_ip}")
+    except:
+        print("Bot: Could not get local IP")
+    # 2. Internet connection test
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(3)
+        s.connect(("8.8.8.8", 53))
+        print("Bot: Internet: CONNECTED - You are online")
+        s.close()
+        internet = True
+    except:
+        print("Bot: Internet: NOT CONNECTED")
+        internet = False
+    # 3. WiFi Safety Questions
+    print("Bot: Let's check WiFi safety - answer yes/no")
+    score = 0
+    q1 = input("Bot: Are you on PUBLIC WiFi (cafe, school, airport)? yes/no: ").lower()
+    if "yes" in q1:
+        print("Bot: - Public WiFi is RISKY - hackers can spy!")
+    else:
+        score += 1
+        print("Bot: - Good, private WiFi is safer")
+    q2 = input("Bot: Are you using a VPN? yes/no: ").lower()
+    if "yes" in q2:
+        score += 2
+        print("Bot: - Great! VPN hides you from hackers")
+    else:
+        print("Bot: - No VPN? Avoid banking on public WiFi!")
+    q3 = input("Bot: Is your WiFi password-protected (not open)? yes/no: ").lower()
+    if "yes" in q3:
+        score += 1
+        print("Bot: - Good, password WiFi is better")
+    else:
+        print("Bot: - Open WiFi with no password = DANGEROUS!")
+    q4 = input("Bot: Do you use HTTPS (lock icon) on websites? yes/no: ").lower()
+    if "yes" in q4:
+        score += 1
+        print("Bot: - Perfect! HTTPS protects your data")
+    else:
+        print("Bot: - Always look for the lock icon!")
+    print(f"Bot: WiFi Safety Score: {score}/5")
+    if score >= 4:
+        print("Bot: SAFE! Your network habits are strong!")
+    elif score >= 2:
+        print("Bot: MEDIUM! Be careful, turn on VPN on public WiFi")
+    else:
+        print("Bot: DANGER! Don't do banking on this WiFi!")
+
 while True:
     user_input = input("You: ").lower()
-
     if user_input == "bye":
         print("Bot: Bye! Stay safe online!")
         break
@@ -164,6 +211,8 @@ while True:
         print("Bot: Man-in-the-Middle is when a hacker spies between you and WiFi. Use VPN.")
     elif "dos" in user_input or "denial of service" in user_input:
         print("Bot: DoS Attack floods a website so nobody can use it.")
+    elif "check wifi" in user_input or "check network" in user_input or "wifi" in user_input:
+        check_network()
     elif "scan" in user_input or "port" in user_input:
         host = input("Bot: Which host to scan? Type 127.0.0.1 for your own PC: ")
         if not host:
@@ -172,6 +221,8 @@ while True:
     elif "check link" in user_input or "check url" in user_input:
         url = input("Bot: Paste the link to check: ")
         check_link(url.strip())
+    elif user_input.startswith("http://") or user_input.startswith("https://"):
+        check_link(user_input.strip())
     elif "crack" in user_input:
         h = input("Bot: Paste a MD5 or SHA256 hash to crack: ")
         crack_hash(h.strip())
@@ -207,7 +258,7 @@ while True:
         today = datetime.datetime.now().strftime("%A, %d %B %Y")
         print(f"Bot: Today is {today}")
     elif "help" in user_input:
-        print("Bot: Try: 'scan ports', 'check password', 'hash password', 'crack hash', 'check link', 'what is linux', 'tell me a joke'")
+        print("Bot: Try: 'scan ports', 'check password', 'hash password', 'crack hash', 'check link', 'check wifi', 'what is linux', 'tell me a joke'")
     elif "thank" in user_input:
         print("Bot: You're welcome!")
     else:
