@@ -3,6 +3,7 @@ import datetime
 import re
 import socket
 import hashlib
+import os
 
 print("Bot: Hello! I'm Chatbot, built by Hajj on Linux!")
 print("Bot: Type 'bye' to exit, 'help' for what I can do.")
@@ -137,7 +138,6 @@ def check_link(url):
 
 def check_network():
     print("Bot: Checking your network...")
-    # 1. Hostname and Local IP
     try:
         hostname = socket.gethostname()
         local_ip = socket.gethostbyname(hostname)
@@ -145,40 +145,36 @@ def check_network():
         print(f"Bot: Your local IP: {local_ip}")
     except:
         print("Bot: Could not get local IP")
-    # 2. Internet connection test
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         s.settimeout(3)
         s.connect(("8.8.8.8", 53))
         print("Bot: Internet: CONNECTED - You are online")
         s.close()
-        internet = True
     except:
         print("Bot: Internet: NOT CONNECTED")
-        internet = False
-    # 3. WiFi Safety Questions
     print("Bot: Let's check WiFi safety - answer yes/no")
     score = 0
-    q1 = input("Bot: Are you on PUBLIC WiFi (cafe, school, airport)? yes/no: ").lower()
-    if "yes" in q1:
+    q1 = input("Bot: Are you on PUBLIC WiFi (cafe, school, airport)? yes/no: ").lower().strip()
+    if q1 in ["yes", "y"]:
         print("Bot: - Public WiFi is RISKY - hackers can spy!")
     else:
         score += 1
         print("Bot: - Good, private WiFi is safer")
-    q2 = input("Bot: Are you using a VPN? yes/no: ").lower()
-    if "yes" in q2:
+    q2 = input("Bot: Are you using a VPN? yes/no: ").lower().strip()
+    if q2 in ["yes", "y"]:
         score += 2
         print("Bot: - Great! VPN hides you from hackers")
     else:
         print("Bot: - No VPN? Avoid banking on public WiFi!")
-    q3 = input("Bot: Is your WiFi password-protected (not open)? yes/no: ").lower()
-    if "yes" in q3:
+    q3 = input("Bot: Is your WiFi password-protected (not open)? yes/no: ").lower().strip()
+    if q3 in ["yes", "y"]:
         score += 1
         print("Bot: - Good, password WiFi is better")
     else:
         print("Bot: - Open WiFi with no password = DANGEROUS!")
-    q4 = input("Bot: Do you use HTTPS (lock icon) on websites? yes/no: ").lower()
-    if "yes" in q4:
+    q4 = input("Bot: Do you use HTTPS (lock icon) on websites? yes/no: ").lower().strip()
+    if q4 in ["yes", "y"]:
         score += 1
         print("Bot: - Perfect! HTTPS protects your data")
     else:
@@ -190,6 +186,56 @@ def check_network():
         print("Bot: MEDIUM! Be careful, turn on VPN on public WiFi")
     else:
         print("Bot: DANGER! Don't do banking on this WiFi!")
+
+def check_file(filename):
+    print(f"Bot: Checking file: {filename}")
+    filename_lower = filename.lower().strip()
+    score = 0
+    reasons = []
+    # 1. Double extension trick - e.g. photo.jpg.exe
+    if filename_lower.count(".") >= 2:
+        parts = filename_lower.split(".")
+        # If second last is safe-looking but last is dangerous
+        if parts[-2] in ["pdf", "jpg", "png", "doc", "docx", "mp3", "mp4"] and parts[-1] in ["exe", "bat", "scr", "vbs", "js", "msi"]:
+            score += 5
+            reasons.append(f"DOUBLE EXTENSION trick! Looks like .{parts[-2]} but really .{parts[-1]} - VIRUS!")
+    # 2. Dangerous extensions
+    dangerous = [".exe", ".bat", ".scr", ".vbs", ".js", ".msi", ".com", ".pif"]
+    for ext in dangerous:
+        if filename_lower.endswith(ext):
+            score += 3
+            reasons.append(f"Ends with {ext} - this can run code on your PC!")
+            break
+    # 3. Safe extensions
+    safe = [".jpg", ".png", ".pdf", ".txt", ".mp3", ".mp4"]
+    is_safe_ext = any(filename_lower.endswith(e) for e in safe)
+    # 4. Suspicious names
+    for word in ["free", "crack", "keygen", "invoice", "urgent", "gift", "prize"]:
+        if word in filename_lower:
+            score += 1
+            reasons.append(f"Contains suspicious word '{word}' - hackers use this to trick you")
+            break
+    # 5. Check if file actually exists in this folder
+    if os.path.exists(filename.strip()):
+        size = os.path.getsize(filename.strip())
+        print(f"Bot: File exists here! Size: {size} bytes")
+        # Hash the real file
+        with open(filename.strip(), "rb") as f:
+            file_hash = hashlib.md5(f.read()).hexdigest()
+        print(f"Bot: File MD5: {file_hash}")
+    else:
+        print("Bot: File not in this folder - checking name only (that's okay for test)")
+    # Result
+    if score >= 5:
+        print(f"Bot: DANGER! Malware score {score}/10 - DO NOT OPEN! Delete it!")
+    elif score >= 2:
+        print(f"Bot: SUSPICIOUS! Malware score {score}/10 - Be very careful, scan it first!")
+    else:
+        print(f"Bot: LOOKS SAFE! Malware score {score}/10")
+    for r in reasons:
+        print(f"Bot: - {r}")
+    if score < 2:
+        print("Bot: Still, only open files from people you trust!")
 
 while True:
     user_input = input("You: ").lower()
@@ -213,6 +259,9 @@ while True:
         print("Bot: DoS Attack floods a website so nobody can use it.")
     elif "check wifi" in user_input or "check network" in user_input or "wifi" in user_input:
         check_network()
+    elif "check file" in user_input or "malware" in user_input:
+        fname = input("Bot: Type the filename to check (e.g. photo.jpg.exe): ")
+        check_file(fname)
     elif "scan" in user_input or "port" in user_input:
         host = input("Bot: Which host to scan? Type 127.0.0.1 for your own PC: ")
         if not host:
@@ -258,7 +307,7 @@ while True:
         today = datetime.datetime.now().strftime("%A, %d %B %Y")
         print(f"Bot: Today is {today}")
     elif "help" in user_input:
-        print("Bot: Try: 'scan ports', 'check password', 'hash password', 'crack hash', 'check link', 'check wifi', 'what is linux', 'tell me a joke'")
+        print("Bot: Try: 'scan ports', 'check password', 'hash password', 'crack hash', 'check link', 'check wifi', 'check file', 'what is linux', 'tell me a joke'")
     elif "thank" in user_input:
         print("Bot: You're welcome!")
     else:
