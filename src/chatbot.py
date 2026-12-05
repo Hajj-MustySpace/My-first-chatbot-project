@@ -92,6 +92,57 @@ def crack_hash(target_hash):
             return
     print("Bot: Could NOT crack it with common passwords. Good! Your password is safer.")
 
+def check_link(url):
+    print(f"Bot: Checking {url} ...")
+    score = 0
+    reasons = []
+    url_lower = url.lower()
+    # 1. No HTTPS
+    if url_lower.startswith("http://"):
+        score += 2
+        reasons.append("Uses HTTP not HTTPS - not secure")
+    elif not url_lower.startswith("https://"):
+        score += 1
+        reasons.append("No HTTPS - be careful")
+    # 2. IP address instead of name
+    if re.search(r"http[s]?://\d+\.\d+\.\d+\.\d+", url_lower):
+        score += 3
+        reasons.append("Uses IP address (192.168.x.x) instead of real name - classic phishing!")
+    # 3. @ symbol trick
+    if "@" in url_lower:
+        score += 3
+        reasons.append("Has @ symbol - hacker hides real site after @")
+    # 4. Too many dots / subdomains
+    if url_lower.count(".") >= 4:
+        score += 2
+        reasons.append("Too many dots - fake subdomain trick")
+    # 5. Suspicious words
+    for word in ["login", "verify", "free", "urgent", "account-suspended", "secure-login"]:
+        if word in url_lower and url_lower.count(".") >= 2:
+            score += 1
+            reasons.append(f"Contains suspicious word '{word}'")
+            break
+    # 6. Misspelled brands
+    for fake in ["faceb00k", "g00gle", "paypa1", "amaz0n", "apple-id"]:
+        if fake in url_lower:
+            score += 3
+            reasons.append(f"Misspelled brand '{fake}' - fake site!")
+    # 7. URL shortener
+    if any(x in url_lower for x in ["bit.ly", "tinyurl", "t.co"]):
+        score += 1
+        reasons.append("URL shortener - hides real destination")
+    # Result
+    if score >= 5:
+        print(f"Bot: DANGER! Phishing score {score}/10 - DO NOT CLICK!")
+    elif score >= 2:
+        print(f"Bot: SUSPICIOUS! Phishing score {score}/10 - Be very careful!")
+    else:
+        print(f"Bot: LOOKS SAFE! Phishing score {score}/10")
+    for r in reasons:
+        print(f"Bot: - {r}")
+    if score < 2:
+        print("Bot: Still, always double-check the spelling!")
+
 while True:
     user_input = input("You: ").lower()
 
@@ -106,7 +157,7 @@ while True:
     elif "cia" in user_input or "triad" in user_input:
         print("Bot: CIA Triad = Confidentiality, Integrity, Availability.")
     elif "phishing" in user_input:
-        print("Bot: Phishing is a fake email/message that tricks you to click a link and steal your password.")
+        print("Bot: Phishing is a fake email/message that tricks you to click a link and steal your password. Try 'check link' to test a link!")
     elif "white hat" in user_input or "black hat" in user_input or "gray hat" in user_input:
         print("Bot: White Hat = good hacker. Black Hat = bad hacker. Gray Hat = in-between.")
     elif "man in the middle" in user_input or "man-in-the-middle" in user_input:
@@ -118,6 +169,9 @@ while True:
         if not host:
             host = "127.0.0.1"
         scan_ports(host.strip())
+    elif "check link" in user_input or "check url" in user_input:
+        url = input("Bot: Paste the link to check: ")
+        check_link(url.strip())
     elif "crack" in user_input:
         h = input("Bot: Paste a MD5 or SHA256 hash to crack: ")
         crack_hash(h.strip())
@@ -153,7 +207,7 @@ while True:
         today = datetime.datetime.now().strftime("%A, %d %B %Y")
         print(f"Bot: Today is {today}")
     elif "help" in user_input:
-        print("Bot: Try: 'scan ports', 'check password', 'hash password', 'crack hash', 'what is linux', 'tell me a joke'")
+        print("Bot: Try: 'scan ports', 'check password', 'hash password', 'crack hash', 'check link', 'what is linux', 'tell me a joke'")
     elif "thank" in user_input:
         print("Bot: You're welcome!")
     else:
