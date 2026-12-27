@@ -2,9 +2,9 @@ import os, datetime, requests
 from flask import Flask, request
 
 app = Flask(__name__)
-VERIFY_TOKEN = os.environ.get("VERIFY_TOKEN", "my_verify_token_123")
-WHATSAPP_TOKEN = os.environ.get("WHATSAPP_TOKEN", "")
-PHONE_NUMBER_ID = os.environ.get("PHONE_NUMBER_ID", "1561271423728371")
+VERIFY_TOKEN = os.environ.get("VERIFY_TOKEN", "my_verify_token_123").strip()
+WHATSAPP_TOKEN = os.environ.get("WHATSAPP_TOKEN", "").strip()
+PHONE_NUMBER_ID = os.environ.get("PHONE_NUMBER_ID", "1561271423728371").strip()
 
 def get_reply(user, name="friend"):
     user = user.lower().strip()
