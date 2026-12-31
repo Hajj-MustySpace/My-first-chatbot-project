@@ -1,5 +1,5 @@
-import os, datetime, requests
-from flask import Flask, request
+import os, datetime, requests, hmac, hashlib
+from flask import Flask, request, abort
 
 app = Flask(__name__)
 VERIFY_TOKEN = os.environ.get("VERIFY_TOKEN", "my_verify_token_123").strip()
@@ -52,6 +52,18 @@ def send_message(to, text):
     r = requests.post(url, headers=headers, json=data)
     print("Send reply:", r.status_code, r.text, flush=True)
 
+def verify_signature():
+    app_secret = os.environ.get("META_APP_SECRET")
+    signature = request.headers.get("X-Hub-Signature-256", "")
+    if not app_secret or not signature:
+        return False
+    expected = "sha256=" + hmac.new(
+        app_secret.encode(),
+        request.get_data(),
+        hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(expected, signature)
+
 @app.route("/", methods=["GET"])
 def home():
     return "Chatbot is live", 200
@@ -61,7 +73,10 @@ def verify():
     if request.args.get("hub.verify_token") == VERIFY_TOKEN:
         return request.args.get("hub.challenge"), 200
     return "Wrong token", 403
-
+    if not verify_signature():
+        print("Invalid signature - rejected")
+        abort(403)
+        
 @app.route("/webhook", methods=["POST"])
 def webhook():
     data = request.get_json(silent=True) or {}
